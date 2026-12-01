@@ -28,10 +28,35 @@ jobs:
       - name: Build and package release archive
         run: node scripts/package.mjs release
 
+      - name: Scan release archive with VirusTotal
+        id: virustotal
+        if: startsWith(github.ref, 'refs/tags/v') && secrets.VT_API_KEY != ''
+        uses: crazy-max/ghaction-virustotal@v4
+        with:
+          vt_api_key: ${{ secrets.VT_API_KEY }}
+          files: |
+            artifacts/autorep-v*.zip
+          request_rate: 4
+
+      - name: Prepare release body
+        id: release_body
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: bash
+        run: |
+          if [ -n "${{ steps.virustotal.outputs.analysis }}" ]; then
+            echo "body<<EOF" >> "$GITHUB_OUTPUT"
+            echo "### Проверка безопасности (VirusTotal)" >> "$GITHUB_OUTPUT"
+            echo "${{ steps.virustotal.outputs.analysis }}" | tr ',' '\n' | sed 's/=/ — /; s/^/- /' >> "$GITHUB_OUTPUT"
+            echo "EOF" >> "$GITHUB_OUTPUT"
+          else
+            echo "body=" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Upload GitHub Release
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
           files: |
             artifacts/autorep-v*.zip
+          body: ${{ steps.release_body.outputs.body }}
           generate_release_notes: true
