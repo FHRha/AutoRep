@@ -1,6 +1,6 @@
 {
   "name": "autorep-extension",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "Manifest V3 Chrome extension for automated Steam & VK profile comments from DonateX donations",
   "type": "module",
