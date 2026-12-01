@@ -33,18 +33,26 @@ async function ensureOffscreenDocument(): Promise<void> {
 
 async function syncDonateXSources(): Promise<void> {
   const settings = await storage.getSettings();
-  const { apiToken, pollIntervalSec } = settings.donatex;
+  const { widgetUrl, apiToken, pollIntervalSec } = settings.donatex;
 
-  const contexts = await chrome.runtime.getContexts({
-    contextTypes: [chrome.runtime.ContextType.OFFSCREEN_DOCUMENT],
-  });
-  if (contexts.length > 0) {
+  if (widgetUrl.trim() || apiToken.trim()) {
+    await ensureOffscreenDocument();
     await chrome.runtime.sendMessage({
       type: 'OFFSCREEN_CONFIGURE_WIDGET',
-      payload: { enabled: false, widgetUrl: '' },
+      payload: { enabled: true, widgetUrl, apiToken },
     } satisfies RuntimeMessage);
+  } else {
+    const contexts = await chrome.runtime.getContexts({
+      contextTypes: [chrome.runtime.ContextType.OFFSCREEN_DOCUMENT],
+    });
+    if (contexts.length > 0) {
+      await chrome.runtime.sendMessage({
+        type: 'OFFSCREEN_CONFIGURE_WIDGET',
+        payload: { enabled: false, widgetUrl: '' },
+      } satisfies RuntimeMessage);
+    }
+    await storage.updateSourceHealth({ widget: { state: 'offline' } });
   }
-  await storage.updateSourceHealth({ widget: { state: 'offline' } });
 
   if (apiToken.trim()) {
     const periodMinutes = Math.max(0.5, (pollIntervalSec || 45) / 60);

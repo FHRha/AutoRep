@@ -24,6 +24,13 @@ export function SourcesTab({ settings, onChange, onSimulate }: SourcesTabProps) 
       type: 'TEST_API_CONNECTION',
       payload: { apiToken: settings.donatex.apiToken },
     });
+    await sendRuntimeMessage({
+      type: 'TEST_WIDGET_CONNECTION',
+      payload: {
+        widgetUrl: settings.donatex.widgetUrl,
+        apiToken: settings.donatex.apiToken,
+      },
+    });
     setTestResult(res.ok ? 'Токен верный! Подключение активно.' : `Ошибка: ${res.error}`);
   };
 
@@ -65,7 +72,7 @@ export function SourcesTab({ settings, onChange, onSimulate }: SourcesTabProps) 
                   ...settings,
                   donatex: {
                     ...settings.donatex,
-                    mode: 'api',
+                    mode: 'hybrid',
                     pollIntervalSec: Math.max(30, Number(e.target.value) || 45),
                   },
                 })

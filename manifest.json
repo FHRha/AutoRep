@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "AutoRep — DonateX Auto Comments",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Автоматическая отправка росписей в Steam и ВКонтакте на основе входящих донатов с DonateX.",
   "permissions": [
     "cookies",
