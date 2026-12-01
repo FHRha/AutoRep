@@ -1,0 +1,46 @@
+{
+  "manifest_version": 3,
+  "name": "AutoRep — DonateX Auto Comments",
+  "version": "1.0.0",
+  "description": "Автоматическая отправка росписей в Steam и ВКонтакте на основе входящих донатов с DonateX.",
+  "permissions": [
+    "cookies",
+    "storage",
+    "alarms",
+    "offscreen",
+    "webRequest",
+    "declarativeNetRequest",
+    "declarativeNetRequestWithHostAccess"
+  ],
+  "host_permissions": [
+    "*://steamcommunity.com/*",
+    "*://*.vk.com/*",
+    "*://*.vk.ru/*",
+    "*://api.vk.com/*",
+    "*://donatex.gg/*",
+    "*://*.donatex.gg/*"
+  ],
+  "declarative_net_request": {
+    "rule_resources": [
+      {
+        "id": "net_rules",
+        "enabled": true,
+        "path": "rules/net_rules.json"
+      }
+    ]
+  },
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "AutoRep — DonateX"
+  },
+  "options_page": "options.html",
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <rect width="128" height="128" rx="28" fill="#18181C"/>
+  <rect x="4" y="4" width="120" height="120" rx="24" stroke="#1DB954" stroke-opacity="0.35" stroke-width="4"/>
+  <!-- Stylized comment bubble + sharp pen/bolt stroke -->
+  <path
+    d="M32 34C32 28.4772 36.4772 24 42 24H86C91.5228 24 96 28.4772 96 34V74C96 79.5228 91.5228 84 86 84H56L36 102V84H42C36.4772 84 32 79.5228 32 74V34Z"
+    fill="#1DB954"
+    fill-opacity="0.16"
+    stroke="#1DB954"
+    stroke-width="6"
+    stroke-linejoin="round"
+  />
+  <path
+    d="M68 38L52 58H64L60 72L76 52H64L68 38Z"
+    fill="#1DB954"
+  />
+</svg>

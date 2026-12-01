@@ -1,0 +1,25 @@
+# Dependencies & build artifacts
+node_modules/
+dist/
+artifacts/
+
+# Secrets, environment variables & signing keys
+.env
+.env.*
+*.pem
+*.crx
+*.key
+*.p12
+
+# Logs & caches
+*.log
+npm-debug.log*
+.eslintcache
+.vite/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/

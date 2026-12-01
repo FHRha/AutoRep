@@ -1,0 +1,32 @@
+[
+  {
+    "id": 1,
+    "priority": 1,
+    "action": {
+      "type": "modifyHeaders",
+      "requestHeaders": [
+        { "header": "Origin", "operation": "set", "value": "https://steamcommunity.com" },
+        { "header": "Referer", "operation": "set", "value": "https://steamcommunity.com/" }
+      ]
+    },
+    "condition": {
+      "urlFilter": "https://steamcommunity.com/comment/Profile/post/*",
+      "resourceTypes": ["xmlhttprequest"]
+    }
+  },
+  {
+    "id": 2,
+    "priority": 1,
+    "action": {
+      "type": "modifyHeaders",
+      "requestHeaders": [
+        { "header": "Origin", "operation": "set", "value": "https://vk.com" },
+        { "header": "Referer", "operation": "set", "value": "https://vk.com/" }
+      ]
+    },
+    "condition": {
+      "urlFilter": "https://api.vk.com/method/*",
+      "resourceTypes": ["xmlhttprequest"]
+    }
+  }
+]
