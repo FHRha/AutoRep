@@ -40,25 +40,35 @@ jobs:
             artifacts/autorep-v*.zip
           request_rate: 4
 
-      - name: Prepare release body
-        id: release_body
-        if: startsWith(github.ref, 'refs/tags/v')
-        shell: bash
-        run: |
-          if [ -n "${{ steps.virustotal.outputs.analysis }}" ]; then
-            echo "body<<EOF" >> "$GITHUB_OUTPUT"
-            echo "### Проверка безопасности (VirusTotal)" >> "$GITHUB_OUTPUT"
-            echo "${{ steps.virustotal.outputs.analysis }}" | tr ',' '\n' | sed 's/=/ — /; s/^/- /' >> "$GITHUB_OUTPUT"
-            echo "EOF" >> "$GITHUB_OUTPUT"
-          else
-            echo "body=" >> "$GITHUB_OUTPUT"
-          fi
-
       - name: Upload GitHub Release
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
           files: |
             artifacts/autorep-v*.zip
-          body: ${{ steps.release_body.outputs.body }}
           generate_release_notes: true
+
+      - name: Append VirusTotal report to release
+        if: startsWith(github.ref, 'refs/tags/v') && steps.virustotal.outputs.analysis != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VT_ANALYSIS: ${{ steps.virustotal.outputs.analysis }}
+        shell: bash
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          EXISTING_BODY=$(gh release view "$TAG" --json body -q .body || echo "")
+
+          if echo "$EXISTING_BODY" | grep -q "Проверка безопасности (VirusTotal)"; then
+            echo "VirusTotal report already present in release body."
+            exit 0
+          fi
+
+          {
+            if [ -n "$EXISTING_BODY" ]; then
+              printf '%s\n\n' "$EXISTING_BODY"
+            fi
+            echo "### Проверка безопасности (VirusTotal)"
+            echo "$VT_ANALYSIS" | tr ',' '\n' | sed 's/=/ — /; s/^/- /'
+          } > release_body.md
+
+          gh release edit "$TAG" --notes-file release_body.md
