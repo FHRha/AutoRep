@@ -33,31 +33,20 @@ async function ensureOffscreenDocument(): Promise<void> {
 
 async function syncDonateXSources(): Promise<void> {
   const settings = await storage.getSettings();
-  const { mode, widgetUrl, apiToken, pollIntervalSec } = settings.donatex;
+  const { apiToken, pollIntervalSec } = settings.donatex;
 
-  const useWidget = mode === 'widget' || mode === 'hybrid';
-  const useApi = mode === 'api' || mode === 'hybrid';
-
-  if (useWidget && (widgetUrl.trim() || apiToken.trim())) {
-    await ensureOffscreenDocument();
+  const contexts = await chrome.runtime.getContexts({
+    contextTypes: [chrome.runtime.ContextType.OFFSCREEN_DOCUMENT],
+  });
+  if (contexts.length > 0) {
     await chrome.runtime.sendMessage({
       type: 'OFFSCREEN_CONFIGURE_WIDGET',
-      payload: { enabled: true, widgetUrl, apiToken },
+      payload: { enabled: false, widgetUrl: '' },
     } satisfies RuntimeMessage);
-  } else {
-    const contexts = await chrome.runtime.getContexts({
-      contextTypes: [chrome.runtime.ContextType.OFFSCREEN_DOCUMENT],
-    });
-    if (contexts.length > 0) {
-      await chrome.runtime.sendMessage({
-        type: 'OFFSCREEN_CONFIGURE_WIDGET',
-        payload: { enabled: false, widgetUrl: '' },
-      } satisfies RuntimeMessage);
-    }
-    await storage.updateSourceHealth({ widget: { state: 'offline' } });
   }
+  await storage.updateSourceHealth({ widget: { state: 'offline' } });
 
-  if (useApi && apiToken.trim()) {
+  if (apiToken.trim()) {
     const periodMinutes = Math.max(0.5, (pollIntervalSec || 45) / 60);
     await chrome.alarms.create(ALARM_API_POLL, { periodInMinutes: periodMinutes });
   } else {
@@ -68,8 +57,7 @@ async function syncDonateXSources(): Promise<void> {
 
 async function runApiPoll(): Promise<void> {
   const settings = await storage.getSettings();
-  const { mode, apiToken } = settings.donatex;
-  if (mode !== 'api' && mode !== 'hybrid') return;
+  const { apiToken } = settings.donatex;
   if (!apiToken.trim()) return;
 
   const result = await pollDonateXApi(apiToken);

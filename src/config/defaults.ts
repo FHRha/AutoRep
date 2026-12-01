@@ -27,7 +27,7 @@ export const DEFAULT_PLATFORM_LIMITS: Record<
 
 export const DEFAULT_SETTINGS: ExtensionSettings = {
   donatex: {
-    mode: 'hybrid',
+    mode: 'api',
     widgetUrl: '',
     apiToken: '',
     pollIntervalSec: 45,
