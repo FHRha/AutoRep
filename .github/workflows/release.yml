@@ -12,6 +12,8 @@ permissions:
 jobs:
   build-and-release:
     runs-on: ubuntu-latest
+    env:
+      VT_API_KEY: ${{ secrets.VT_API_KEY }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -30,10 +32,10 @@ jobs:
 
       - name: Scan release archive with VirusTotal
         id: virustotal
-        if: startsWith(github.ref, 'refs/tags/v') && secrets.VT_API_KEY != ''
+        if: startsWith(github.ref, 'refs/tags/v') && env.VT_API_KEY != ''
         uses: crazy-max/ghaction-virustotal@v4
         with:
-          vt_api_key: ${{ secrets.VT_API_KEY }}
+          vt_api_key: ${{ env.VT_API_KEY }}
           files: |
             artifacts/autorep-v*.zip
           request_rate: 4
